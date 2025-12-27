@@ -28,10 +28,11 @@
  * @param alpha Primitive element in GF(256)
  * @return Syndrome polynomial for the received encoded message, or NULL if no errors are detected
  */
-uint8_t *find_syndromes(uint8_t *received_poly, int codeword_length) {
+uint8_t *find_syndromes(uint8_t *received_poly, int codeword_length, uint8_t *syndrome_output) {
     uint8_t alpha = 2;
+    // uint8_t *syndrome_output = calloc(NUM_SYNDROMES + 1, sizeof(uint8_t));
+    // syndrome_output should have the size: (NUM_SYNDROMES + 1) * sizeof(uint8_t)
     // +1 is important so that syndrome is the correct length for extended_euclidean_algorithm
-    uint8_t *syndrome_output = calloc(NUM_SYNDROMES + 1, sizeof(uint8_t));
     int errors_detected = 0;
 
     printf("Calculating %d syndromes...\n", NUM_SYNDROMES);
@@ -60,7 +61,6 @@ uint8_t *find_syndromes(uint8_t *received_poly, int codeword_length) {
 
     if (!errors_detected) {
         printf("No errors detected - all syndromes are zero\n");
-        free(syndrome_output);
         return NULL;
     }
 
@@ -252,7 +252,8 @@ uint8_t *resolve_errors(uint8_t *error_vector, uint8_t *received_message, int me
 uint8_t *decode_message(uint8_t *encoded_message, int message_len) {
     printf("Reed-Solomon Decoder - Message Length: %d, Max Errors: %d\n", message_len, MAX_ERRORS);
 
-    uint8_t *syndrome_poly = find_syndromes(encoded_message, message_len);
+    uint8_t syndrome_output[33] = {0};
+    uint8_t *syndrome_poly = find_syndromes(encoded_message, message_len, syndrome_output);
     if (!syndrome_poly) {
         printf("Message is error-free\n");
         uint8_t *clean_message = malloc(message_len * sizeof(uint8_t));
